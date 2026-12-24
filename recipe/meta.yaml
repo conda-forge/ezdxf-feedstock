@@ -1,6 +1,6 @@
 {% set name = "ezdxf" %}
-{% set version = "1.4.2" %}
-{% set sha256 = "1fb8edf5bc10dbd83f61f56f2058af4296cd8d817307dae2cbd7be9d665bf726" %}
+{% set version = "1.4.5" %}
+{% set sha256 = "a6c3bbc1a65ce764d97c5beafe6ae693d8ed14c6cdae366b50e1974a79d4a00a" %}
 
 
 package:
@@ -8,14 +8,13 @@ package:
   version: {{ version }}
 
 source:
-  fn: {{ name }}-{{ version }}.zip
   url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
   sha256: {{ sha256 }}
 
 build:
-  number: 1
+  number: 0
   script: {{ PYTHON }} -m pip install . --no-deps --ignore-installed --no-cache-dir -vvv
-  skip: true  # [py<39]
+  skip: true  # [py<310]
   entry_points:
     - ezdxf = ezdxf.__main__:main
 
@@ -31,12 +30,11 @@ requirements:
     - pip
     - setuptools
     - cython
-    - numpy >=1.24  # [py>310]
-    - numpy  # [py<311]
+    - numpy
     - fonttools
   run:
     - python
-    - pyparsing >=2.0.1
+    - pyparsing >=3.0.0
     - typing_extensions >=4.6.0
     - numpy
     - fonttools
@@ -44,8 +42,13 @@ requirements:
 test:
   imports:
     - ezdxf
+  requires:
+    - pip
   commands:
+    - pip check
     - ezdxf --help
+    # upstream marks the C-extensions as optional, so a failed compile would go unnoticed
+    - python -c "from ezdxf.acc import USE_C_EXT; assert USE_C_EXT"
     - python -c "import ezdxf; ezdxf.new()"
 
 about:
